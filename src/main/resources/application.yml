@@ -1,0 +1,56 @@
+# Banking AI Agent - OTel Agent Version
+# This version has NO built-in OTel SDK. The OpenTelemetry Java Agent
+# provides instrumentation at runtime via bytecode injection.
+
+spring:
+  application:
+    name: banking-agent-otel-agent
+
+  # Spring AI - Ollama Configuration
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: llama3.2
+        options:
+          temperature: 0.7
+    # NOTE: No Spring AI observations configured - OTel Agent doesn't understand them
+    chat:
+      observations:
+        include-prompt: false
+        include-completion: false
+
+  # Database Configuration
+  datasource:
+    url: jdbc:h2:mem:bankingdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  h2:
+    console:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+# Actuator - Health and Metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.banking.agent: DEBUG
+    org.springframework.ai: INFO
